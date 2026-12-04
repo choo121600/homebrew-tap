@@ -1,15 +1,23 @@
 class YkNudge < Formula
   desc "Flash the screen when an SSH FIDO security key is waiting for a touch"
   homepage "https://github.com/choo121600/yk-nudge"
-  url "https://github.com/choo121600/yk-nudge/archive/refs/tags/v0.1.0.tar.gz"
-  sha256 "97c5d208bff259ee50bb6139c2a386f058d0b96266e18c3b7099343975032ec1"
   license "MIT"
-  head "https://github.com/choo121600/yk-nudge.git", branch: "main"
 
-  depends_on "rust" => :build
+  if OS.mac?
+    url "https://github.com/choo121600/yk-nudge/releases/download/v0.1.1/yk-nudge-v0.1.1-macos-universal.tar.gz"
+    sha256 "21a8aea6929dda286c5c3a12fdd145f4503fd4b67bc2b39a7fc6b94dee6b9996"
+  elsif Hardware::CPU.arm?
+    url "https://github.com/choo121600/yk-nudge/releases/download/v0.1.1/yk-nudge-v0.1.1-linux-aarch64.tar.gz"
+    sha256 "ee6e40826224c0fd894926a95dfdcbc24507fc21715c7759c8bafb0653c6d716"
+  else
+    url "https://github.com/choo121600/yk-nudge/releases/download/v0.1.1/yk-nudge-v0.1.1-linux-x86_64.tar.gz"
+    sha256 "1430ceb6939d02081c976dbb62d4a859fc54390c7a4364a8a3c83fb20baef737"
+  end
 
   def install
-    system "make", "install", "PREFIX=#{prefix}"
+    bin.install "yk-nudge"
+    bin.install "yk-nudge-overlay" if OS.mac?
+    bin.install_symlink "yk-nudge" => "yk-nudge-sk-helper"
   end
 
   def caveats
