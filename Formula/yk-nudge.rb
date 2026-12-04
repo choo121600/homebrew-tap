@@ -5,14 +5,14 @@ class YkNudge < Formula
   license "MIT"
 
   if OS.mac?
-    url "https://github.com/choo121600/yk-nudge/releases/download/v0.2.0/yk-nudge-v0.2.0-universal-apple-darwin.tar.gz"
-    sha256 "60b0d4fa63322ca60672950dc9738a94a0c6d734f90a1a0ac0ce6fe1b32f6761"
+    url "https://github.com/choo121600/yk-nudge/releases/download/v0.2.1/yk-nudge-v0.2.1-universal-apple-darwin.tar.gz"
+    sha256 "ae5072682c3bb56d2ddd915ee6a40857170f4b46c3dea4c79a222e909a063b4b"
   elsif Hardware::CPU.arm?
-    url "https://github.com/choo121600/yk-nudge/releases/download/v0.2.0/yk-nudge-v0.2.0-aarch64-unknown-linux-musl.tar.gz"
-    sha256 "8a389acfe6be51a69e7225901e447da9d88df5ac9abad87e3e7365d90ec94388"
+    url "https://github.com/choo121600/yk-nudge/releases/download/v0.2.1/yk-nudge-v0.2.1-aarch64-unknown-linux-musl.tar.gz"
+    sha256 "26122417c62135be8fab4af0890199ec89ae2c4ad317ce58d60734e10aa36315"
   else
-    url "https://github.com/choo121600/yk-nudge/releases/download/v0.2.0/yk-nudge-v0.2.0-x86_64-unknown-linux-musl.tar.gz"
-    sha256 "585b006a3bb8e4f8adcb63cbaa7160a609579a010fe6c3bb6b50be0dd4269408"
+    url "https://github.com/choo121600/yk-nudge/releases/download/v0.2.1/yk-nudge-v0.2.1-x86_64-unknown-linux-musl.tar.gz"
+    sha256 "c021ce035663b177c9db30cdc02ac7462d342e46740a4c7dad3219f1084b2822"
   end
 
   def install
@@ -22,10 +22,11 @@ class YkNudge < Formula
 
   def caveats
     <<~EOS
-      To get notified when OpenSSH waits for a security key touch, add to your shell rc:
-        export SSH_SK_HELPER="#{HOMEBREW_PREFIX}/bin/yk-nudge-sk-helper"
+      To get notified when OpenSSH waits for a security key touch, run once:
+        yk-nudge setup
 
-      Then check the setup with:
+      It adds SSH_SK_HELPER to your shell startup file (undo: yk-nudge setup --undo).
+      Open a new terminal, then check with:
         yk-nudge doctor
         yk-nudge test 3
     EOS
@@ -34,5 +35,7 @@ class YkNudge < Formula
   test do
     assert_match "real ssh-sk-helper", shell_output("#{bin}/yk-nudge doctor")
     assert_predicate bin/"yk-nudge-sk-helper", :symlink?
+    system bin/"yk-nudge", "setup", "--shell", "bash"
+    assert_match "SSH_SK_HELPER=", (testpath/(OS.mac? ? ".bash_profile" : ".bashrc")).read
   end
 end
